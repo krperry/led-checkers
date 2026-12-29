@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>LED Checkers help</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 44rem; margin: 0 auto; padding: 1.5rem;
+       font: 1.125rem/1.6 Arial, Helvetica, sans-serif; }
+h1, h2, h3 { line-height: 1.2; }
+h2 { margin-top: 2.2rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid; padding: .45rem .7rem; text-align: left;
+         vertical-align: top; }
+li { margin: .4rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>LED Checkers help</h1>
+<nav aria-labelledby="contents">
+<h2 id="contents">On this page</h2>
+<ul>
+<li><a href="#start">Start</a></li>
+<li><a href="#how-to-play">How to play</a></li>
+<li><a href="#choose-a-game">Choose a game</a></li>
+<li><a href="#how-to-play-the-extended-games">How to play the extended games</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#menus">Menus</a></li>
+<li><a href="#by-ear">Playing LED Checkers by ear</a></li>
+</ul>
+</nav>
+<p>Checkers for blind and sighted players. The original game plays like Fidelity's Checker Challenger of 1978: a board with numbers, four red digits, sixteen keys and two lights that say I WIN and I LOSE. You can play it entirely by ear, and both kinds of player play the same game by the same rules.</p>
+<p>The extended games have six levels, two players, international draughts with 100 squares, replay and practice.</p>
+<p>Play starts the original. To play the newer games, set Game type in the main menu to extended.</p>
+<h2 id="start">Start</h2>
+<p>On Windows, download the installer from the <a href="https://github.com/krperry/led-checkers/releases/latest">latest release</a> and run it. You do not need Python or an administrator password. The installer is not signed, so Windows may warn about it. If there is no release yet, run it from the source code.</p>
+<p>To run from the source code, install <a href="https://docs.astral.sh/uv/">uv</a> and use:</p>
+<pre><code>uv run main.py</code></pre>
+<p>It speaks through JAWS, NVDA or another running screen reader, and uses Windows speech if there is none.</p>
+<p>New to the game? Open Help, then Learn the sounds. <a href="#by-ear">ACCESSIBILITY.md</a> teaches the game by ear.</p>
+<h2 id="how-to-play">How to play</h2>
+<p>This plays like the Checker Challenger by Fidelity of 1978, with its two levels. You have black and begin.</p>
+<p>The dark squares have the numbers 1 to 32. Your men begin on 1 to 12, at the bottom. Number 1 is in the right corner, and each row counts from right to left, as you see it.</p>
+<p>Type the number of your man and then the number of the square where it goes, such as 11 15. After a number with one digit press T for To. Enter plays the move, and Delete clears it.</p>
+<p>Men go one square forward, corner to corner. They jump over a man of the other side to the empty square behind it, and take it. Who can jump must jump, and jump on with the same man. For a long jump type each square and Enter, or only the last one.</p>
+<p>A man on the last row becomes a king, and its move ends. Kings also go and jump backward. Who has no man or no move left loses.</p>
+<p>The digits show your move, and then the move of the computer. If the last two blink, the computer jumps more than once. A light says I WIN or I LOSE; it is the computer that speaks.</p>
+<p>Arrow keys look at the board. Space takes a square for your move. Enter alone goes through all men, as the key PV did.</p>
+<p>The handheld made no sound, so here you only hear sounds that help blind players.</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Arrow keys</th><td>Look at the squares</td></tr>
+<tr><th scope="row">0 to 9</th><td>Type the numbers of the squares</td></tr>
+<tr><th scope="row">T or Minus</th><td>To: after a number with one digit</td></tr>
+<tr><th scope="row">Space</th><td>Take this square for the move, instead of typing</td></tr>
+<tr><th scope="row">Enter</th><td>Play the move that is typed</td></tr>
+<tr><th scope="row">Delete</th><td>Clear what is typed</td></tr>
+<tr><th scope="row">W</th><td>Who moves, and what is typed</td></tr>
+<tr><th scope="row">L</th><td>The last move</td></tr>
+<tr><th scope="row">P and O</th><td>Your men, and the other side's men</td></tr>
+<tr><th scope="row">C</th><td>Count the men</td></tr>
+<tr><th scope="row">Enter alone</th><td>Go through all men on the board</td></tr></tbody></table>
+<p>These keys work in every game:</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">R</th><td>What happened last</td></tr>
+<tr><th scope="row">Backspace</th><td>The last message again</td></tr>
+<tr><th scope="row">F1</th><td>What to do now. Press it again for the full help page.</td></tr>
+<tr><th scope="row">Escape</th><td>Stop the game and open the game menu</td></tr></tbody></table>
+<p>The question keys never change the game. The mouse can press the keys and cards in the picture, but is never needed.</p>
+<h2 id="choose-a-game">Choose a game</h2>
+<p>The main menu has Play, Game type, the game, Options, High scores, Settings and Help. The game remembers what you chose, also the next time you start it.</p>
+<p>Game type is original or extended.</p>
+<h3 id="the-original-game">The original game</h3>
+<p>Options:</p>
+<ul><li><strong>Level of play:</strong> 1; 2. At first 1. In the original: 1 or 2, as on the handheld.</li>
+<li><strong>Names of the squares:</strong> numbers; rows and columns. At first numbers. The usual numbers, or row and column from your left corner.</li>
+<li><strong>Computer speed:</strong> slow; regular; fast. At first regular. The pause before the computer thinks.</li></ul>
+<h3 id="the-extended-games">The extended games</h3>
+<ul><li><strong>Checkers:</strong> against the computer, with six levels</li>
+<li><strong>Checkers for two:</strong> two people at one keyboard, and the board turns around</li>
+<li><strong>International draughts:</strong> 100 squares, flying kings, and you must take the most</li>
+<li><strong>Draughts for two:</strong> the same for two people</li></ul>
+<p>Options:</p>
+<ul><li><strong>Computer's level:</strong> 1; 2; 3; 4; 5; 6. At first 2. In the new games: 1 is the easiest, 6 the hardest.</li>
+<li><strong>Who begins:</strong> you; the computer; by chance. At first you. In checkers black begins, in draughts white.</li>
+<li><strong>Taking back:</strong> allowed; not allowed. At first allowed. A game with a move taken back is not a high score.</li>
+<li><strong>Show moves:</strong> on or off. At first off. The picture marks where the man under the cursor can go. V tells it at any time.</li>
+<li><strong>Names of the squares:</strong> numbers; rows and columns. At first numbers. The usual numbers, or row and column from your left corner.</li>
+<li><strong>Computer speed:</strong> slow; regular; fast. At first regular. The pause before the computer thinks.</li>
+<li><strong>Practice:</strong> Find the shot; Long jumps; Long jumps in draughts; Find the number.</li></ul>
+<h2 id="how-to-play-the-extended-games">How to play the extended games</h2>
+<p>Checkers has the rules of the original, and the computer has six levels. In a game for two the board turns around for each player.</p>
+<p>International draughts has 100 squares, 50 of them with numbers, and 20 men for each side. White begins. Men also jump backward, and kings go any distance. You must take as many men as you can. A man that only jumps over the last row does not become a king.</p>
+<p>V tells where the man under the cursor can go, or which men can move if there is none. L tells the last move, C counts the men and N reads all moves.</p>
+<p>U takes your last move back, if the option allows it. Then the game does not count for the high scores. Page Up and Page Down go back and forward in the game.</p>
+<p>The third time the same board is a draw. So are 40 moves of each side with kings only and no jump, or 25 in draughts. Draughts has two more draws for a king alone: see the README.</p>
+<p>Q pressed twice resigns. X saves the game as a PDN file, which other programs can read.</p>
+<p>In Find the shot, one move wins two men or more; H shows it. In Long jumps, play each square of the jump. In Find the number, go to a square by ear and press Enter.</p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Arrow keys</th><td>Look at the squares</td></tr>
+<tr><th scope="row">0 to 9</th><td>Type the numbers of the squares</td></tr>
+<tr><th scope="row">T or Minus</th><td>To: after a number with one digit</td></tr>
+<tr><th scope="row">Space</th><td>Take this square for the move, instead of typing</td></tr>
+<tr><th scope="row">Enter</th><td>Play the move that is typed</td></tr>
+<tr><th scope="row">Delete</th><td>Clear what is typed</td></tr>
+<tr><th scope="row">W</th><td>Who moves, and what is typed</td></tr>
+<tr><th scope="row">L</th><td>The last move</td></tr>
+<tr><th scope="row">P and O</th><td>Your men, and the other side's men</td></tr>
+<tr><th scope="row">C</th><td>Count the men</td></tr>
+<tr><th scope="row">V</th><td>Where this man can go, or which men can move</td></tr>
+<tr><th scope="row">U</th><td>Take back</td></tr>
+<tr><th scope="row">N</th><td>All moves of the game</td></tr>
+<tr><th scope="row">Page Up and Page Down</th><td>Go through the game</td></tr>
+<tr><th scope="row">Q, twice</th><td>Resign</td></tr>
+<tr><th scope="row">X</th><td>Save the game as a PDN file</td></tr>
+<tr><th scope="row">H</th><td>In the practice: show the answer</td></tr></tbody></table>
+<h2 id="practice">Practice</h2>
+<p>Practice is in Options, when Game type is extended.</p>
+<ul><li><strong>Find the shot:</strong> one move wins two men or more; five boards</li>
+<li><strong>Long jumps:</strong> play a jump over three men or more, square by square</li>
+<li><strong>Long jumps in draughts:</strong> the same with a flying king</li>
+<li><strong>Find the number:</strong> learn where the numbers are</li></ul>
+<h2 id="settings">Settings</h2>
+<p>The game remembers your choices and high scores in <code>%APPDATA%\LED Checkers</code>.</p>
+<ul><li>Sounds for blind players: on or off. When off, a game has only the game sounds and no speech. Then it plays like the handheld.</li>
+<li>Game sounds: on or off. These are all the other sounds in a game. The handheld made none, so in the original game there are none.</li>
+<li>Announcements: full, short or off</li>
+<li>Speakers: stereo or mono</li>
+<li>Volumes: a master volume and one for each kind of sound. Each can be turned off.</li>
+<li>Display: brightness, high contrast, full screen. The window can be any size.</li>
+<li>Opening announcement: on, off, or play it now</li>
+<li>Try the sound device again: if it did not open at the start</li>
+<li>Restore the default settings: asks first</li></ul>
+<p>Settings change what you hear and see. They never make the game easier. Your screen reader sets the volume of the speech.</p>
+<h2 id="menus">Menus</h2>
+<p>Use Up and Down Arrow or Tab, then Enter or Right Arrow. Left Arrow or Escape goes back. The mouse also works. Leaving the window stops the game.</p>
+<h2 id="by-ear">Playing LED Checkers by ear</h2>
+<p>You need no sight, no stereo and no fast speech to play. The sounds and the picture show the same game at the same moment. Neither tells more than the other, and playing by ear is not an easier game.</p>
+<h3 id="the-first-game-by-ear">The first game by ear</h3>
+<ol><li>Choose Play. You have black. Type 11 and 15 and press Enter. The computer tells its move.</li>
+<li>Only the dark squares have numbers. You sit at the side with 1 to 12. Number 1 is in the right corner, and each row counts from right to left. The practice Find the number helps you to learn them.</li>
+<li>Arrow keys look at the board. An empty square is a low tone, a black man one tone, a white man two tones, and kings are higher. Space takes the man, and Space on another square puts it there. Enter plays the move.</li>
+<li>P reads all your men, O the men of the other side, L the last move, and C counts.</li>
+<li>The game says when you must jump. In the new games V tells which men can move or jump, and where.</li></ol>
+<p>F1 tells you what to do at any time.</p>
+<p>Y</p>
+<p>o</p>
+<p>u</p>
+<p>c</p>
+<p>a</p>
+<p>n</p>
+<p>a</p>
+<p>l</p>
+<p>s</p>
+<p>o</p>
+<p>p</p>
+<p>l</p>
+<p>a</p>
+<p>y</p>
+<p>o</p>
+<p>n</p>
+<p>y</p>
+<p>o</p>
+<p>u</p>
+<p>r</p>
+<p>o</p>
+<p>w</p>
+<p>n</p>
+<p>t</p>
+<p>a</p>
+<p>c</p>
+<p>t</p>
+<p>i</p>
+<p>l</p>
+<p>e</p>
+<p>b</p>
+<p>o</p>
+<p>a</p>
+<p>r</p>
+<p>d</p>
+<p>n</p>
+<p>e</p>
+<p>x</p>
+<p>t</p>
+<p>t</p>
+<p>o</p>
+<p>t</p>
+<p>h</p>
+<p>e</p>
+<p>c</p>
+<p>o</p>
+<p>m</p>
+<p>p</p>
+<p>u</p>
+<p>t</p>
+<p>e</p>
+<p>r</p>
+<p>,</p>
+<p>a</p>
+<p>s</p>
+<p>p</p>
+<p>e</p>
+<p>o</p>
+<p>p</p>
+<p>l</p>
+<p>e</p>
+<p>d</p>
+<p>i</p>
+<p>d</p>
+<p>i</p>
+<p>n</p>
+<p>1</p>
+<p>9</p>
+<p>7</p>
+<p>8</p>
+<p>,</p>
+<p>a</p>
+<p>n</p>
+<p>d</p>
+<p>o</p>
+<p>n</p>
+<p>l</p>
+<p>y</p>
+<p>t</p>
+<p>y</p>
+<p>p</p>
+<p>e</p>
+<p>y</p>
+<p>o</p>
+<p>u</p>
+<p>r</p>
+<p>m</p>
+<p>o</p>
+<p>v</p>
+<p>e</p>
+<p>s</p>
+<p>.</p>
+<h3 id="the-sounds">The sounds</h3>
+<p>Learn the sounds, in Help, plays each of them. Sound quiz tests you.</p>
+<table><thead><tr><th scope="col">What it is</th><th scope="col">What you hear</th></tr></thead><tbody><tr><th scope="row">An empty square</th><td>A low, soft tone</td></tr>
+<tr><th scope="row">A black man, a black king</th><td>One tone; higher for the king</td></tr>
+<tr><th scope="row">A white man, a white king</th><td>Two tones; higher for the king</td></tr>
+<tr><th scope="row">A digit is typed</th><td>A short click</td></tr>
+<tr><th scope="row">A square is chosen, or cleared</th><td>A tone up or down</td></tr>
+<tr><th scope="row">A man is put down (new games)</th><td>A knock, higher for you</td></tr>
+<tr><th scope="row">Men are taken (new games)</th><td>A crack and a knock for each</td></tr>
+<tr><th scope="row">A man becomes a king (new games)</th><td>Three bells</td></tr></tbody></table>
+<h3 id="one-ear-or-one-speaker">One ear or one speaker</h3>
+<p>Nothing depends on a side, so mono and stereo tell you the same.</p>
+<h3 id="braille-and-tactile-displays">Braille and tactile displays</h3>
+<p>Everything that is spoken goes through your screen reader, which can also show it in braille. The question keys give the whole state of the game in words, so a one-line display is enough. No key ever has to be held down. This has not been tried with a Monarch or any other device.</p>
+<h3 id="speech">Speech</h3>
+<p>The game speaks through JAWS, NVDA or another running screen reader, or else Windows speech. Settings, then Announcements, has full, short and off. Off keeps what you must act on. Backspace says the last message again, and R tells what happened before it.</p>
+<h3 id="if-something-is-wrong">If something is wrong</h3>
+<ul><li><strong>No sounds:</strong> open Settings and choose Try the sound device again. Then look at Sounds for blind players, Game sounds and the master volume.</li>
+<li><strong>No speech:</strong> make sure your screen reader is running, and that Sounds for blind players is on.</li>
+<li><strong>One sound hides another:</strong> turn that kind of sound down under Settings, then Volumes.</li>
+<li><strong>Lost in a game:</strong> press Escape. Everything stops, and stays stopped until you go on.</li></ul>
+<h3 id="what-has-not-been-tested">What has not been tested</h3>
+<p>The automatic tests check that sounds and words match the game. When this was written, no blind person had tested version 1.0.0. Nor had it been tried with each screen reader or a braille display, or by a person judging whether the sounds are pleasant and easy to tell apart. Please report what you find at <a href="https://github.com/krperry/led-checkers/issues">the project's issues page</a>.</p>
+</main>
+</body>
+</html>

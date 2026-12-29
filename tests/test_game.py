@@ -1,0 +1,331 @@
+"""Whole games, draws and practice, and all of it with keys."""
+import datetime
+import random
+
+import pygame
+import pytest
+from helpers import make_app, run_for
+
+from game import Checkers, Jumps, Numbers, Shots
+from main import App
+from players import OVER, Turns
+from rules import (BLACK, ENGLISH, INTERNATIONAL, WHITE, Position, read)
+
+
+@pytest.fixture(autouse=True)
+def at_once(monkeypatch):
+    monkeypatch.setattr(Turns, "AT_ONCE", True)
+
+
+def play(game, *steps):
+    for start, to in steps:
+        assert game.play(start - 1, to - 1)
+
+
+def wait(game):
+    for _ in range(300):
+        if not game.moving:
+            return
+        game.update(0.1)
+    raise AssertionError("it does not end")
+
+
+def two(text, rules=ENGLISH):
+    return Checkers(human=0, rules=rules, start=read(text, rules))
+
+
+def test_moves_and_wrong_moves():
+    game = Checkers(human=0)
+    for start, to in ((11, 19), (1, 5), (22, 18), (15, 18), (11, 8)):
+        assert not game.play(start - 1, to - 1)
+    assert not game.record
+    play(game, (11, 15), (22, 18))
+    assert not game.play(11, 15)                 # 15 must jump
+    assert game.must_jump
+    play(game, (15, 22))
+    assert game.moves_text() == "1. 11-15 22-18 2. 15x22"
+
+
+def test_a_long_jump_step_by_step_or_at_once():
+    text = "B:W10,18,32:B6"
+    game = two(text)
+    play(game, (6, 15))
+    assert game.so_far and game.cells()[14] == 1 and not game.cells()[5]
+    assert not game.play(14, 18)                 # it must jump on
+    assert game.undo() and not game.so_far
+    play(game, (6, 15), (15, 22))
+    whole = two(text)
+    play(whole, (6, 22))
+    assert game.p.key == whole.p.key and len(game.record) == 1
+
+
+def test_two_ways_to_one_square_need_the_next_square():
+    game = two("B:W6,7,15,32:BK2")
+    assert game.play(1, 17)
+    assert len(game.record) == 1
+
+
+def test_no_man_and_no_move():
+    game = two("B:W18:B14")
+    play(game, (14, 23))
+    assert game.winner == BLACK and game.reason == "no man left"
+    # 13 is blocked by 9, and 6 stands behind 9
+    game = two("B:W13:B5,6,2")
+    play(game, (5, 9))
+    assert game.winner == BLACK and game.reason == "no move left"
+
+
+def test_the_draws():
+    game = two("B:WK32:BK1")
+    for _ in range(2):
+        play(game, (1, 5), (32, 28), (5, 1), (28, 32))
+    assert game.state == OVER and "three times" in game.reason
+    game = two("B:WK32:BK1")
+    game.quiet[-1] = 78
+    play(game, (1, 5))
+    assert game.state != OVER
+    play(game, (32, 28))
+    assert game.state == OVER and game.reason.startswith("40")
+    game = two("B:WK46:BK5,K1", INTERNATIONAL)
+    assert game.few() == 5
+    assert two("B:WK46:BK1,2,3", INTERNATIONAL).few() == 16
+    assert two("B:WK46:B1,2,3", INTERNATIONAL).few() == 0
+
+
+def test_the_computer_answers_and_undo():
+    game = Checkers(seed=4)
+    play(game, (11, 15))
+    assert game.moving and not game.play(9, 13)
+    wait(game)
+    assert len(game.record) == 2
+    assert game.undo() and game.p.key == Position().key
+    game = Checkers(seed=4, human=WHITE)
+    wait(game)
+    assert len(game.record) == 1 and game.side == WHITE
+
+
+@pytest.mark.parametrize("rules", [ENGLISH, INTERNATIONAL])
+@pytest.mark.parametrize("level", [1, 2])
+def test_whole_games_against_a_random_player(level, rules):
+    wins = 0
+    for seed in range(4):
+        game, dice = Checkers(seed, level, rules=rules), random.Random(seed)
+        for _ in range(3000):
+            if game.state == OVER:
+                break
+            if game.moving:
+                game.update(0.5)
+            else:
+                path = dice.choice(game.able())[0]
+                count = len(game.so_far) or 1
+                assert game.play(path[count - 1], path[count])
+        assert game.state == OVER and game.winner != game.human
+        wins += game.winner == game.computer
+        assert game.at(len(game.record)).key == game.p.key
+    assert wins >= 3
+
+
+def test_pdn():
+    game = Checkers(human=0)
+    play(game, (11, 15), (22, 18))
+    game.resign()
+    text = game.pdn("Player", "Player 2", datetime.date(1978, 3, 1))
+    assert '[Date "1978.03.01"]' in text and '[GameType "21"]' in text
+    assert '[Black "Player"]' in text
+    assert text.endswith("\n1. 11-15 22-18 0-1\n")
+
+
+def test_practice():
+    game = Shots(3, 2)
+    wrong = next(m for m in game.legal if m != game.best)
+    game.play(*wrong[0][:2])
+    assert game.tries == 1 and game.asked == 1
+    while game.state != OVER:
+        game.play(*game.best[0][:2])
+    assert game.good == 2
+    for rules in (ENGLISH, INTERNATIONAL):
+        game = Jumps(3, 5, rules)
+        while game.state != OVER:
+            path = game.legal[0][0]
+            count = len(game.so_far) or 1
+            assert game.play(path[count - 1], path[count])
+        assert game.good == 3
+    game = Numbers(4, 1)
+    game.reply(99)
+    while game.state != OVER:
+        game.reply(game.square)
+    assert game.good == 3
+
+
+# ---- with sounds and keys ------------------------------------------------
+@pytest.fixture
+def app(tmp_path):
+    app = make_app(tmp_path)
+    app.welcoming = False
+    app.set_option("Game type", "original")
+    return app
+
+
+def write(app, text, enter=True):
+    for letter in text:
+        app.key(getattr(pygame, f"K_{letter}"))
+    if enter:
+        app.key(pygame.K_RETURN)
+
+
+@pytest.mark.parametrize("line", [*App.PLAYS])
+def test_every_game_starts_asks_and_draws(app, line):
+    app.actions()[line]()
+    run_for(app, 1, 0.05)
+    app.draw()
+    for key in (pygame.K_UP, pygame.K_SPACE, pygame.K_RETURN, pygame.K_l,
+                pygame.K_h, pygame.K_PAGEUP, pygame.K_DELETE):
+        app.key(key)
+    write(app, "1115")
+    app.draw()
+    run_for(app, 2, 0.05)
+    for key in app.now.questions():
+        app.key(key)
+        assert len(app.spoken[-1]) > 4
+    app.draw()
+    app.key(pygame.K_ESCAPE)
+    app.key(pygame.K_ESCAPE)
+    assert app.page == "game"
+
+
+def test_a_move_of_the_original(app):
+    app.start_play("The original game", 3)
+    run_for(app, 1)
+    write(app, "11", enter=False)
+    assert app.spoken[-1] == "From 11, your man."
+    assert app.now.digits() == ("11", "  ")
+    write(app, "15", enter=False)
+    assert app.spoken[-1] == "To 15. Enter plays."
+    app.key(pygame.K_RETURN)
+    run_for(app, 4, 0.05)
+    assert app.spoken[-1].startswith("11 to 15.")
+    path = app.game.record[1][0][0]
+    assert app.now.digits() == (f"{path[0] + 1:2}", f"{path[-1] + 1:2}")
+    assert not any(sound[0] == "arcade" for sound in app.played)
+
+
+def test_numbers_with_one_digit_and_wrong_ones(app):
+    app.start_play("The original game", 3)
+    write(app, "9t13")
+    assert app.game.record[0][1] == "9-13"
+    app.start_play("The original game", 3)
+    write(app, "33", enter=False)
+    assert app.spoken[-1] == "There is no square 33."
+    write(app, "09", enter=False)
+    assert app.spoken[-1] == "From 9, your man."
+
+
+def test_the_board_lies_as_in_the_picture(app):
+    app.start_play("The original game", 3)
+    assert app.now.spot(0) == (0, 6)             # 1 is right, below
+    assert app.now.spot(3) == (0, 0)
+    assert app.now.spot(31) == (7, 1)
+    app.now.cursor = 3
+    names = []
+    for key in (pygame.K_RIGHT, pygame.K_UP, pygame.K_UP, pygame.K_LEFT,
+                pygame.K_LEFT):
+        app.key(key)
+        names.append(app.now.cursor + 1)
+    assert names == [3, 7, 11, 12, 12]
+    for square in range(32):
+        assert app.now.square_there(*app.now.spot(square)) == square
+
+
+def test_the_original_shows_all_men(app):
+    app.start_play("The original game", 3)
+    for _ in range(24):
+        app.key(pygame.K_v)
+    assert app.spoken[-1] == "32, computer's man."
+    app.draw()
+
+
+def test_must_jump_and_the_end(app):
+    app.start_play("The original game", 3)
+    app.now.game = app.game = Checkers(1, start=read("B:W18:B14,1"))
+    write(app, "1t5")
+    run_for(app, 1)
+    assert "You must jump." in app.spoken[-1]
+    write(app, "1423")
+    run_for(app, 3)
+    assert "No man left. You win." in app.spoken[-1]
+    assert app.records["original"] == 1
+    app.draw()
+
+
+def test_a_long_jump_with_keys(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers for two", 3)
+    app.now.game = app.game = two("B:W10,18,32:B6")
+    write(app, "6t15")
+    run_for(app, 1)
+    assert "Jump on" in app.spoken[-1]
+    assert app.now.typed == ("15", "")           # only the goal is missing
+    app.draw()
+    write(app, "22")
+    run_for(app, 1)
+    assert "6 to 15 to 22, takes 2." in app.spoken[-1]
+
+
+def test_choosing_with_the_arrows(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers for two", 3)
+    run_for(app, 1)
+    app.now.cursor = 10
+    app.key(pygame.K_v)
+    assert app.spoken[-1] == "It can go to 15, 16."
+    app.key(pygame.K_SPACE)
+    app.key(pygame.K_UP)
+    app.key(pygame.K_SPACE), app.key(pygame.K_RETURN)
+    assert app.game.record and app.game.side == WHITE
+    assert app.now.spot(31) == (0, 6)            # the board turned around
+    app.set_option("Names of the squares", "rows and columns")
+    app.key(pygame.K_p)
+    assert "row 1 column 1" in app.spoken[-1]
+    app.draw()
+
+
+def test_replay_and_saving_without_names(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers", 3)
+    write(app, "1115")
+    run_for(app, 3)
+    now = app.game.p.key
+    app.key(pygame.K_PAGEUP), app.key(pygame.K_PAGEUP)
+    assert app.spoken[-1] == "The start."
+    app.draw()
+    app.key(pygame.K_RETURN)
+    assert app.now.seen < 0 and app.game.p.key == now
+    app.key(pygame.K_x)
+    path, = (app.folder / "games").glob("*.pdn")
+    assert '[Black "Player"]' in path.read_text("ascii")
+
+
+def test_a_game_with_help_is_not_kept(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers", 3)
+    write(app, "1115")
+    run_for(app, 3)
+    app.key(pygame.K_u)
+    run_for(app, 1)
+    assert "Taken back" in app.spoken[-1]
+    app.game.finish(BLACK, "resigned")
+    run_for(app, 2)
+    assert "checkers" not in app.records
+
+
+def test_the_words_name_every_man(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Draughts for two", 3)
+    dice = random.Random(2)
+    for _ in range(30):
+        app.game.do(dice.choice(app.game.legal))
+    for side in (BLACK, WHITE):
+        names = app.now.men_text(side).replace(",", " ").replace(
+            ";", " ").replace(".", " ").split()
+        assert {int(n) - 1 for n in names if n.isdigit()} == set(
+            app.game.p.men(side))

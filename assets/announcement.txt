@@ -1,0 +1,4 @@
+Welcome to LED Checkers! Move your men, jump, jump again, and get a king.
+Black begins.
+
+Your move!
