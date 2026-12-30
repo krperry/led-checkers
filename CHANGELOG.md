@@ -10,6 +10,10 @@ it yet, and their reports are very welcome.
 
 - The keys, digits and lights of 1978
 - Every square, move and jump can be spoken
+- Arrow keys go over every square, also the blank ones between the men
+- Space picks a man up and puts it down, which plays the move without Enter
+- When you must jump, the focus goes to a man that can jump
+- Checkers on a chess grid, with squares such as c3
 - Six levels, and two players
 - International draughts with its own rules
 - Practice for shots, long jumps and the numbers of the squares

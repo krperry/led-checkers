@@ -23,6 +23,7 @@ class App(PlayApp):
         THE_ORIGINAL: (PlayOriginal, {}),
         "Checkers": (NEW, {}),
         "Checkers for two": (NEW, {"people": 2}),
+        "Checkers on a chess grid": (tables.PlayGrid, {}),
         "International draughts": (NEW, {"rules": INTERNATIONAL}),
         "Draughts for two": (NEW, {"people": 2, "rules": INTERNATIONAL}),
         "Find the shot": (tables.PlayShots, {}),
@@ -32,6 +33,7 @@ class App(PlayApp):
         "Find the number": (tables.PlayNumbers, {})}
     GAMES = {ORIGINAL: (THE_ORIGINAL,),
              EXTENDED: ("Checkers", "Checkers for two",
+                        "Checkers on a chess grid",
                         "International draughts", "Draughts for two")}
     GAME_OPTIONS = {ORIGINAL: [STRENGTH, NAMING, PACE],
                     EXTENDED: [*tables.OPTIONS, NAMING, PACE, DRILLS]}

@@ -11,15 +11,27 @@ other, and playing by ear is not an easier game.
 2. Only the dark squares have numbers. You sit at the side with 1 to 12.
    Number 1 is in the right corner, and each row counts from right to left.
    The practice Find the number helps you to learn them.
-3. Arrow keys look at the board. An empty square is a low tone, a black man
-   one tone, a white man two tones, and kings are higher. Space takes the man,
-   and Space on another square puts it there. Enter plays the move.
+3. Arrow keys go one square at a time over the whole board, 8 squares in each
+   row. Every other square is blank: a dull tick, and the word blank. No man
+   ever stands there. An empty dark square is a low tone and its number, a
+   black man one tone, a white man two tones, and kings are higher. Men who
+   seem to be side by side have a blank square between them, and the next row
+   begins one square to the side.
+
+   To move without typing, press Space on your man, go to another square and
+   press Space again. That plays the move, without Enter. In a long jump the
+   man stays picked up: go to the next square and press Space. If a move is
+   not possible, you hear why and are back where the man stands.
 4. P reads all your men, O the men of the other side, L the last move, and C
    counts.
-5. The game says when you must jump. In the new games V tells which men can
+5. When you must jump, the game says so and takes you to a man that can. If
+   there are more, it tells how many. In the new games V tells which men can
    move or jump, and where.
 
 F1 tells you what to do at any time.
+
+If you know chess, try Checkers on a chess grid, in the extended games. There
+the squares have names such as c3, and the blank ones have names too.
 
 You can also play on your own tactile board next to the computer, as people
 did in 1978, and only type your moves.
@@ -30,7 +42,8 @@ Learn the sounds, in Help, plays each of them. Sound quiz tests you.
 
 | What it is | What you hear |
 |---|---|
-| An empty square | A low, soft tone |
+| A blank square | A short, dull tick |
+| An empty dark square | A low, soft tone |
 | A black man, a black king | One tone; higher for the king |
 | A white man, a white king | Two tones; higher for the king |
 | A digit is typed | A short click |

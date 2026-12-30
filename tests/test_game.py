@@ -230,8 +230,10 @@ def test_the_board_lies_as_in_the_picture(app):
     for key in (pygame.K_RIGHT, pygame.K_UP, pygame.K_UP, pygame.K_LEFT,
                 pygame.K_LEFT):
         app.key(key)
-        names.append(app.now.cursor + 1)
-    assert names == [3, 7, 11, 12, 12]
+        at = app.now.cursor
+        names.append(at if at is None else at + 1)
+    assert names == [None, 8, None, 12, 12]      # the last is the edge
+    assert app.now.turned(*app.now.focus) == (2, 0)
     for square in range(32):
         assert app.now.square_there(*app.now.spot(square)) == square
 
@@ -280,7 +282,11 @@ def test_choosing_with_the_arrows(app):
     assert app.spoken[-1] == "It can go to 15, 16."
     app.key(pygame.K_SPACE)
     app.key(pygame.K_UP)
-    app.key(pygame.K_SPACE), app.key(pygame.K_RETURN)
+    assert app.spoken[-1] == "Blank."
+    app.key(pygame.K_SPACE)
+    assert "blank" in app.spoken[-1] and app.now.typed == ("11", "")
+    app.key(pygame.K_RIGHT)
+    app.key(pygame.K_SPACE)                      # no Enter
     assert app.game.record and app.game.side == WHITE
     assert app.now.spot(31) == (0, 6)            # the board turned around
     app.set_option("Names of the squares", "rows and columns")
@@ -329,3 +335,211 @@ def test_the_words_name_every_man(app):
             ";", " ").replace(".", " ").split()
         assert {int(n) - 1 for n in names if n.isdigit()} == set(
             app.game.p.men(side))
+
+
+@pytest.mark.parametrize("line", [
+    line for names in App.GAMES.values() for line in names])
+@pytest.mark.parametrize("begins", ["you", "the computer"])
+def test_arrows_reach_every_square_and_the_blanks(app, line, begins):
+    app.set_option("Who begins", begins)
+    app.start_play(line, 3)
+    play, size = app.now, app.now.size
+    for _ in range(size):
+        app.key(pygame.K_DOWN), app.key(pygame.K_LEFT)
+    found, blanks = [], 0
+    for row in range(size):
+        for column in range(size):
+            assert play.turned(*play.focus) == (row, column)
+            assert (play.cursor is None) == bool((row + column) % 2)
+            if play.cursor is None:
+                blanks += 1
+            else:
+                found.append(play.cursor)
+            app.key(pygame.K_RIGHT)
+            if column < size - 1:
+                assert ("blank" in app.spoken[-1].lower()) == (
+                    play.cursor is None)
+        for _ in range(size):
+            app.key(pygame.K_LEFT)
+        app.key(pygame.K_UP)
+        app.draw()
+    assert sorted(found) == list(range(size ** 2 // 2))
+    assert blanks == size ** 2 // 2
+
+
+def test_the_chess_grid(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers on a chess grid", 3)
+    run_for(app, 1)
+    play = app.now
+    assert [play.name(s) for s in (0, 3, 10, 14, 28, 31)] == [
+        "g1", "a1", "c3", "d4", "h8", "b8"]
+    assert all(play.named(play.name(s)) == s for s in range(32))
+    write(app, "3", enter=False)
+    assert app.spoken[-1] == "First a letter, then a number."
+    write(app, "b1", enter=False)
+    assert app.spoken[-1].startswith("b1 is blank.")
+    write(app, "b9", enter=False)
+    assert app.spoken[-1] == "There is no square b9."
+    write(app, "c3", enter=False)
+    assert app.spoken[-1] == "From c3, your man."
+    app.key(pygame.K_RIGHT)
+    write(app, "d4")
+    assert app.game.record[0][1] == "11-15"
+    run_for(app, 4, 0.05)
+    assert app.spoken[-1].startswith("C3 to d4.")
+    app.key(pygame.K_n)
+    assert app.spoken[-1].startswith("1. c3-d4 ")
+    app.key(pygame.K_m)
+    assert app.spoken[-1].startswith("You have 12 men")
+    assert "[" in app.game.pdn("a", "b", datetime.date(1978, 3, 1))
+    assert "11-15" in app.game.moves_text()
+    app.draw()
+
+
+def test_a_blank_square_is_no_answer(app):
+    app.start_play("Find the number", 3)
+    run_for(app, 1)
+    app.key(pygame.K_LEFT)
+    assert app.spoken[-1] == "Row 1, column 6 from the left, blank."
+    app.key(pygame.K_RETURN)
+    assert app.game.asked == 1
+
+
+# ---- Space picks up and puts down ----------------------------------------
+def carry(app, start, to):
+    """Numbers of squares, as a player says them."""
+    app.now.cursor = start - 1
+    app.key(pygame.K_SPACE)
+    app.now.cursor = to - 1
+    app.key(pygame.K_SPACE)
+
+
+@pytest.mark.parametrize("kind, line", [
+    ("original", "The original game"), ("extended", "Checkers"),
+    ("extended", "Checkers for two"),
+    ("extended", "Checkers on a chess grid")])
+def test_space_plays_and_a_wrong_move_goes_back(app, kind, line):
+    app.set_option("Game type", kind)
+    app.start_play(line, 3)
+    run_for(app, 1)
+    carry(app, 11, 20)
+    assert not app.game.record and app.now.typed == ("", "")
+    assert app.now.cursor == 10
+    run_for(app, 1)
+    at = app.now.at
+    assert app.spoken[-1].endswith(
+        f"{at(10)} to {at(19)} is not possible. Back on {at(10)}.")
+    carry(app, 11, 15)
+    assert app.game.record[0][1] == "11-15"
+
+
+def test_a_typed_wrong_move_leaves_the_focus(app):
+    app.start_play("The original game", 3)
+    app.now.cursor = 2
+    write(app, "1120")
+    run_for(app, 1)
+    assert app.now.cursor == 2 and "Back on" not in app.spoken[-1]
+
+
+def test_space_needs_a_man_of_yours_and_puts_back(app):
+    app.start_play("The original game", 3)
+    for square in (15, 22):
+        app.now.cursor = square - 1
+        app.key(pygame.K_SPACE)
+        assert app.spoken[-1] == f"No black man on {square}."
+        assert app.now.typed == ("", "")
+    app.now.cursor = 10
+    app.key(pygame.K_SPACE)
+    assert app.spoken[-1] == "From 11, your man."
+    app.key(pygame.K_SPACE)
+    assert app.spoken[-1] == "Put back." and app.now.typed == ("", "")
+
+
+def test_a_long_jump_with_space(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers for two", 3)
+    app.now.game = app.game = two("B:W10,18,32:B6")
+    carry(app, 6, 15)
+    run_for(app, 1)
+    app.now.cursor = 18
+    app.key(pygame.K_SPACE)
+    assert app.now.cursor == 14 and app.game.so_far
+    run_for(app, 1)
+    assert app.spoken[-1].endswith("Your man must jump on. Back on 15.")
+    app.now.cursor = 21
+    app.key(pygame.K_SPACE)
+    assert app.game.record[0][0][0] == (5, 14, 21)
+
+
+def test_space_in_the_practice(app):
+    app.start_play("Find the shot", 3)
+    run_for(app, 1)
+    game = app.game
+    wrong = next(m for m in game.legal if m != game.best and
+                 len(m[0]) == 2 and m[0][:2] != game.best[0][:2])
+    carry(app, wrong[0][0] + 1, wrong[0][1] + 1)
+    assert game.tries == 1 and app.now.cursor == wrong[0][0]
+    run_for(app, 1)
+    assert "Back on" in app.spoken[-1]
+    app.start_play("Long jumps", 3)
+    run_for(app, 1)
+    game, path = app.game, app.game.legal[0][0]
+    app.now.cursor = path[1]
+    app.key(pygame.K_SPACE)
+    assert game.so_far == path[:2]
+
+
+def test_space_does_not_move_in_the_past(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers for two", 3)
+    write(app, "1115")
+    app.key(pygame.K_PAGEUP)
+    carry(app, 22, 18)
+    assert len(app.game.record) == 1 and "the past" in app.spoken[-1]
+
+
+# ---- the focus goes to a man that must jump ------------------------------
+def test_the_focus_goes_to_the_man_that_must_jump(app):
+    app.start_play("The original game", 3)
+    app.now.game = app.game = Checkers(1, start=read("B:W18:B14,1"))
+    carry(app, 1, 5)                             # 14 must jump
+    assert not app.game.record
+    run_for(app, 1)
+    assert app.spoken[-1] == "You must jump. On 14."
+    assert app.now.cursor == 13
+    app.key(pygame.K_SPACE)
+    app.now.cursor = 22
+    app.key(pygame.K_SPACE)
+    assert app.game.record[0][1] == "14x23"
+
+
+def test_the_focus_after_the_move_of_the_computer(app):
+    app.start_play("The original game", 3)
+    app.now.game = app.game = Checkers(1, start=read("B:W22,32:B14,1"))
+    app.game.do(next(m for m in app.game.legal if m[0] == (0, 4)))
+    app.game.wait, app.game.legal = 0.0, app.game.p.moves()
+    app.game.do(next(m for m in app.game.legal if m[0] == (21, 17)))
+    run_for(app, 1)
+    assert app.now.cursor == 13
+    assert app.spoken[-1].endswith("You must jump. On 14.")
+
+
+def test_more_men_that_can_jump_and_a_long_name(app):
+    app.set_option("Game type", "extended")
+    app.start_play("Checkers for two", 3)
+    write(app, "1115"), run_for(app, 1)
+    write(app, "2218"), run_for(app, 1)
+    men = {m[0][0] for m in app.game.legal}
+    assert app.now.cursor in men
+    assert "Black must jump. On " in app.spoken[-1]
+    assert ("one of" in app.spoken[-1]) == (len(men) > 1)
+    app.key(pygame.K_PAGEUP), app.key(pygame.K_PAGEUP)
+    app.key(pygame.K_RETURN)
+    assert app.now.cursor in men and "must jump" in app.spoken[-1]
+
+
+def test_the_practice_does_not_lead_to_the_answer(app):
+    app.start_play("Find the shot", 3)
+    run_for(app, 1)
+    assert app.now.lead() == "" and "must jump. On" not in app.spoken[-1]

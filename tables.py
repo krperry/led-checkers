@@ -1,13 +1,14 @@
 """More levels, draughts on 100 squares, replay, notation and practice."""
 import datetime
 import random
+import re
 
 import pygame
 
 from game import Checkers, Jumps, Numbers, Shots
-from handheld import COLORS, PlayBoard
+from handheld import COLORS, DIGITS, PlayBoard
 from players import ACT, OVER
-from rules import BLACK, ENGLISH
+from rules import BLACK, ENGLISH, place
 from shell import plural
 
 LEVEL, FIRST, BACK, SHOW = ("Computer's level", "Who begins", "Taking back",
@@ -20,7 +21,7 @@ OPTIONS = {LEVEL: (tuple("123456"), "2"),
 
 class PlayModern(PlayBoard):
     TOPIC = "The new games"
-    HINT = ("Type two numbers, or arrows and Space, then Enter   V: moves   "
+    HINT = ("Type two numbers and Enter, or arrows and Space   V: moves   "
             "U: take back   N: all moves   F1: help")
     HELP = [
         "Checkers has the rules of the original, and the computer has six "
@@ -61,11 +62,12 @@ class PlayModern(PlayBoard):
                              rules.first * begins if people == 1 else 0,
                              rules, self.pace)
         self.RECORD = "" if people > 1 else rules.name
-        self.cursor = self.square_there(rules.size // 2 - 2, 0) or 0
+        front = rules.size // 2 - 2      # the men who can move first
+        self.cursor = self.square_there(front, front % 2)
 
     def questions(self):
         return {**super().questions(), pygame.K_v: self.legal_text,
-                pygame.K_n: lambda: self.game.moves_text()
+                pygame.K_n: lambda: self.written(self.game.moves_text())
                 or "There was no move yet.",
                 pygame.K_x: self.save_game}
 
@@ -75,7 +77,7 @@ class PlayModern(PlayBoard):
             self.replay(-1 if key == pygame.K_PAGEUP else 1)
         elif self.seen >= 0 and key == pygame.K_RETURN:
             self.seen = -1
-            self.say("Back in the game.")
+            self.say("Back in the game." + self.lead())
         else:
             super().press(key)
 
@@ -112,7 +114,7 @@ class PlayModern(PlayBoard):
         self.cursor = move[0][-1]
         end = " The game is here." if new == len(g.record) else ""
         self.say(f"{(new + 1) // 2}, {COLORS[-self.past.side]}: "
-                 f"{written}.{end}")
+                 f"{self.written(written)}.{end}")
 
     # ---- words -----------------------------------------------------------
     def goals(self) -> list[int]:
@@ -162,7 +164,8 @@ class PlayModern(PlayBoard):
         self.helped = True
         self.clear()
         self.app.play("keys", "unmark")
-        self.note("Taken back. " + self.last_text(), log=False)
+        self.note("Taken back. " + self.last_text() + self.lead(),
+                  log=False)
 
     def end_words(self, winner):
         if winner != self.game.human or not winner or self.helped:
@@ -189,9 +192,78 @@ class PlayModern(PlayBoard):
                 ("A draw", "arcade", "tie", (), 0)]
 
 
+class PlayGrid(PlayModern):
+    """Squares have a letter and a number, as in chess. a1 is the left
+    corner of black, also when the board is turned around."""
+    TOPIC = "The chess grid"
+    HINT = ("Type a move like C 3 D 4 and Enter, or arrows and Space   "
+            "V: moves   M: count   U: take back   F1: help")
+    HELP = [
+        "Checkers on a chess grid has the rules of checkers, but every "
+        "square has a letter and a number, as in chess. The letters a to h "
+        "go from left to right and the numbers 1 to 8 away from you, if you "
+        "have black. The corner a1 is a dark square.",
+        "Black begins on the rows 1 to 3 and white on 6 to 8. If you have "
+        "white, the board is turned around, and h8 is your left corner.",
+        "Type the square of your man and the square where it goes, such as "
+        "C 3 D 4, and press Enter. Or pick the man up with Space, go on "
+        "with the arrows and put it down with Space. The arrows "
+        "also tell the names of the blank squares.",
+        "C is a letter of the board here, so M counts the men. A saved game "
+        "has the usual numbers 1 to 32, so that other programs can read it."]
+    KEYS = [("A to H and 1 to 8", "Type a move, such as C 3 D 4"),
+            ("M", "Count the men, instead of C")]
+    MAN_FIRST = "Type the letter and number of your man first."
+    TWO_SQUARES = "Type two squares, such as C 3 and D 4."
+    HOW = "Type two squares"
+    LETTERS = "abcdefgh"
+
+    def questions(self):
+        found = super().questions()
+        found[pygame.K_m] = found.pop(pygame.K_c)
+        return found
+
+    def press(self, key):
+        letter = key - pygame.K_a
+        if not 0 <= letter < self.size and key not in DIGITS:
+            super().press(key)
+        elif not self.thinking():
+            text = str(DIGITS[key]) if key in DIGITS else \
+                self.LETTERS[letter]
+            if len(self.typed[self.part]) < 2 and \
+                    text.isdigit() != bool(self.typed[self.part]):
+                self.app.play("keys", "refused")
+                self.say("First a letter, then a number.")
+            else:
+                self.type(text)
+
+    def grid(self, row, column) -> str:
+        return f"{self.LETTERS[self.size - 1 - column]}{row + 1}"
+
+    def name(self, square): return self.grid(*place(square, self.size))
+    def at(self, square): return self.name(square)
+
+    def named(self, text):
+        return next((square for square in range(self.size ** 2 // 2)
+                     if self.name(square) == text), None)
+
+    def written(self, text):
+        """The number of a move has a point after it, and stays."""
+        return re.sub(r"\d+(?![\d.])",
+                      lambda found: self.name(int(found[0]) - 1), text)
+
+    def blank_text(self): return f"{self.grid(*self.focus)}, blank."
+
+    def no_square(self, typed):
+        if 1 <= int(typed[1]) <= self.size:
+            return f"{typed} is blank. Men only stand on the dark squares."
+        return f"There is no square {typed}."
+
+
 class PlayPractice(PlayModern):
     """What the practice games share. Black men and white men are not
     yours or the computer's here."""
+    LEAD = False                         # that would tell the answer
 
     @property
     def near(self): return self.game.side
@@ -212,8 +284,8 @@ class PlayPractice(PlayModern):
         self.clear()
         self.app.play("arcade", "refused")
         self.after = 0.2
-        self.note(f"{self.at(move[0][-1])} is not the answer. H shows it.",
-                  log=False)
+        self.note(f"{self.at(move[0][-1])} is not the answer. H shows it."
+                  f"{self.back_text()}", log=False)
 
     def finish_text(self, good):
         self.app.play("arcade", "win")
@@ -274,7 +346,8 @@ class PlayJumps(PlayPractice):
         if g.state == OVER:
             return "Press Enter for the menu."
         at = g.so_far[-1] if g.so_far else g.legal[0][0][0]
-        return f"From {self.at(at)}: choose the next square and press Enter."
+        return f"From {self.at(at)}: go to the next square and press " \
+               "Space, or type it."
 
     def take_square(self):
         self.part = 1
@@ -301,6 +374,9 @@ class PlayNumbers(PlayModern):
         if key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT,
                    pygame.K_RIGHT):
             super().press(key)
+        elif key in ACT and self.cursor is None:
+            self.app.play("keys", "refused")
+            self.say("This square is blank and has no number.")
         elif key in ACT:
             self.game.reply(self.cursor)
 
@@ -309,7 +385,11 @@ class PlayNumbers(PlayModern):
     def square_text(self, square):
         """Only the place, so the ear has to count."""
         row, column = self.spot(square)
-        return f"Row {row + 1}, square {column // 2 + 1} from the left."
+        return f"Row {row + 1}, column {column + 1} from the left."
+
+    def blank_text(self):
+        row, column = self.turned(*self.focus)
+        return f"Row {row + 1}, column {column + 1} from the left, blank."
 
     def on_asked(self, square):
         self.note(f"Go to {square + 1}.", log=False)

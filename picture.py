@@ -39,7 +39,7 @@ class Board(Device):
                                               step * size))
         path = play.game.record[-1][0][0] if getattr(
             play.game, "record", ()) and play.seen < 0 else ()
-        chosen = int(play.typed[0]) - 1 if play.part else -1
+        chosen = play.named(play.typed[0]) if play.part else None
         for square in range(size * size // 2):
             row, column = play.spot(square)
             box = pygame.Rect(left + column * step,
@@ -57,10 +57,14 @@ class Board(Device):
             if square in goals:
                 pygame.draw.circle(surface, CYAN, box.center, step // 8)
             if numbers:
-                image = self.font(14).render(str(square + 1), True, WHITE)
+                image = self.font(14).render(play.name(square), True, WHITE)
                 surface.blit(image, (box.x + 3, box.y + 1))
-            if square == play.cursor:
-                pygame.draw.rect(surface, YELLOW, box.inflate(-6, -6), 4)
+        row, column = play.turned(*play.focus)
+        box = pygame.Rect(left + column * step,
+                          top + (size - 1 - row) * step, step, step)
+        if play.cursor is None:          # yellow alone is weak on light
+            pygame.draw.rect(surface, BLACK, box.inflate(-2, -2), 8)
+        pygame.draw.rect(surface, YELLOW, box.inflate(-6, -6), 4)
         pygame.draw.rect(surface, self.TRIM, (left, top, step * size,
                                               step * size), 2)
 

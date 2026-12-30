@@ -23,10 +23,10 @@ ARROWS = {pygame.K_UP: (1, 0), pygame.K_DOWN: (-1, 0),
 
 class PlayBoard(Play):
     """The board, the four digits and the words that all games share."""
-    KEYS = [("Arrow keys", "Look at the squares"),
+    KEYS = [("Arrow keys", "Go one square, also over the blank ones"),
             ("0 to 9", "Type the numbers of the squares"),
             ("T or Minus", "To: after a number with one digit"),
-            ("Space", "Take this square for the move, instead of typing"),
+            ("Space", "Pick up a man, and on another square put it down"),
             ("Enter", "Play the move that is typed"),
             ("Delete", "Clear what is typed"),
             ("W", "Who moves, and what is typed"), ("L", "The last move"),
@@ -34,10 +34,15 @@ class PlayBoard(Play):
             ("C", "Count the men")]
     typed = ("", "")                     # the numbers under FROM and TO
     part = 0                             # which of them is typed
-    cursor = 0
+    focus = (0, 1)                       # row and column, as place() has them
     seen = -1                            # a position of the past, or -1
     past = None
+    back = None                          # where a refused man stands again
     SOUNDS = True                        # the original has none
+    LEAD = True                          # go to a man that must jump
+    MAN_FIRST = "Type the number of your man first."
+    TWO_SQUARES = "Type the numbers of two squares, such as 11 and 15."
+    HOW = "Type two numbers"
 
     def questions(self):
         return {pygame.K_w: self.turn_text, pygame.K_l: self.last_text,
@@ -59,21 +64,54 @@ class PlayBoard(Play):
     def size(self) -> int:
         return self.game.rules.size
 
+    @property
+    def cursor(self) -> int | None:
+        """The square that is looked at, or None on a blank one."""
+        return self.square_there(*self.turned(*self.focus))
+
+    @cursor.setter
+    def cursor(self, square: int) -> None:
+        self.focus = place(square, self.size)
+
     # ---- words -----------------------------------------------------------
+    def name(self, square: int) -> str:
+        """What a player types for a square."""
+        return str(square + 1)
+
+    def named(self, text: str) -> int | None:
+        """The square with this name."""
+        if text.isdigit() and 1 <= int(text) <= self.size ** 2 // 2:
+            return int(text) - 1
+        return None
+
+    def written(self, text: str) -> str:
+        """Moves of the record, with the names that the player types."""
+        return text
+
     def at(self, square: int) -> str:
         """The number of a square, or its row and column from the player's
         left corner."""
         if self.app.chosen[NAMING] == NUMBERS:
-            return str(square + 1)
+            return self.name(square)
         row, column = self.spot(square)
         return f"row {row + 1} column {column + 1}"
 
-    def spot(self, square: int) -> tuple[int, int]:
-        """Row from the bottom of the picture, and column from the left."""
-        row, column = place(square, self.size)
+    def blank_text(self) -> str:
+        """The cursor is on a light square. Nothing ever stands there."""
+        if self.app.chosen[NAMING] == NUMBERS:
+            return "Blank."
+        row, column = self.turned(*self.focus)
+        return f"Row {row + 1} column {column + 1}, blank."
+
+    def turned(self, row: int, column: int) -> tuple[int, int]:
+        """From the board to the picture, and also the way back."""
         last = self.size - 1
         return (row, last - column) if self.near == BLACK else (
             last - row, column)
+
+    def spot(self, square: int) -> tuple[int, int]:
+        """Row from the bottom of the picture, and column from the left."""
+        return self.turned(*place(square, self.size))
 
     def owner(self, side: int) -> str:
         if self.game.human:
@@ -181,39 +219,37 @@ class PlayBoard(Play):
         """In the middle of a jump the start stays."""
         self.typed, self.part = ("", ""), 0
         if self.game.so_far:
-            self.typed, self.part = (str(self.game.so_far[-1] + 1), ""), 1
+            self.typed, self.part = (self.name(self.game.so_far[-1]), ""), 1
 
     def square_there(self, row: int, column: int) -> int | None:
-        """The square at a place in the picture."""
+        """The dark square at a place in the picture."""
         if not (0 <= row < self.size and 0 <= column < self.size):
             return None
-        if self.near == BLACK:
-            column = self.size - 1 - column
-        else:
-            row = self.size - 1 - row
+        row, column = self.turned(row, column)
+        if (row + column) % 2 == 0:
+            return None
         return (row * self.size + column) // 2
 
     def look(self, up, right):
-        """Left and right go along the row, up and down stay in the
-        zigzag of one pair of columns."""
-        row, column = self.spot(self.cursor)
-        if right:
-            column += 2 * right
-        else:
-            row += up
-            column += 1 if column % 2 == 0 else -1
-        new = self.square_there(row, column)
-        if new is None:
+        """One step, over dark and light squares alike, so that the gaps
+        between the men can be found."""
+        row, column = self.turned(*self.focus)
+        row, column = row + up, column + right
+        if not (0 <= row < self.size and 0 <= column < self.size):
             self.app.play("keys", "edge")
             return
-        self.cursor = new
-        self.show_square(new)
+        self.focus = self.turned(row, column)
+        self.show_focus()
 
-    def show_square(self, square):
-        half = self.size / 2
-        side = (self.spot(square)[1] + 0.5 - half) / half
-        self.app.play("keys", "square", self.cells[square], side=side * 1.8)
-        self.say(self.square_text(square))
+    def show_focus(self):
+        half, square = self.size / 2, self.cursor
+        side = (self.turned(*self.focus)[1] + 0.5 - half) / half * 1.8
+        if square is None:
+            self.app.play("keys", "blank", side=side)
+            self.say(self.blank_text())
+        else:
+            self.app.play("keys", "square", self.cells[square], side=side)
+            self.say(self.square_text(square))
 
     def type(self, digit):
         typed = self.typed[self.part]
@@ -225,7 +261,7 @@ class PlayBoard(Play):
         full = len(typed) == 2
         if full and not self.is_square(typed):
             self.app.play("keys", "refused")
-            self.say(f"There is no square {int(typed)}.")
+            self.say(self.no_square(typed))
             self.put("")
             return
         self.put(typed)
@@ -239,11 +275,14 @@ class PlayBoard(Play):
         self.typed = (text, "") if self.part == 0 else (self.typed[0], text)
 
     def is_square(self, text) -> bool:
-        return text.isdigit() and 1 <= int(text) <= self.size ** 2 // 2
+        return self.named(text) is not None
+
+    def no_square(self, typed) -> str:
+        return f"There is no square {int(typed)}."
 
     def number_typed(self):
-        """A number is complete."""
-        square = int(self.typed[self.part]) - 1
+        """The name of a square is complete."""
+        square = self.named(self.typed[self.part])
         if self.part == 0:
             self.part = 1
             self.say(f"From {self.square_text(square)}")
@@ -256,40 +295,92 @@ class PlayBoard(Play):
             self.number_typed()
         elif self.part == 0:
             self.app.play("keys", "refused")
-            self.say("Type the number of your man first.")
+            self.say(self.MAN_FIRST)
 
     def take_square(self):
-        if self.part == 1 and self.typed[0] == str(self.cursor + 1) \
+        """Space picks a man up and puts it down. Putting it down plays the
+        move, exactly as if both squares were typed."""
+        if self.seen >= 0:
+            self.app.play("keys", "refused")
+            self.say(self.what_to_do())
+            return
+        if self.cursor is None:
+            self.app.play("keys", "refused")
+            self.say("This square is blank. Men only stand on the dark "
+                     "squares.")
+            return
+        if self.part == 1 and self.named(self.typed[0]) == self.cursor \
                 and not self.game.so_far:
             self.clear()                 # the same one again: put it back
             self.app.play("keys", "unmark")
             self.say("Put back.")
             return
-        self.put(str(self.cursor + 1))
-        self.app.play("keys", "mark")
-        self.number_typed()
+        g = self.game
+        if self.part == 0 and g.p.cells[self.cursor] * g.side <= 0:
+            self.app.play("keys", "refused")
+            self.say(self.no_man(self.cursor))
+            return
+        self.put(self.name(self.cursor))
+        if self.part == 0:
+            self.app.play("keys", "mark")
+            self.number_typed()
+            return
+        start, path = self.named(self.typed[0]), g.so_far
+        if not self.enter():
+            if path and not g.so_far:    # the whole jump is taken back
+                start = path[0]
+            self.cursor = self.back = start
 
-    def enter(self):
+    def back_text(self) -> str:
+        """After a refused move with Space the cursor is at the start."""
+        start, self.back = self.back, None
+        return "" if start is None else f" Back on {self.at(start)}."
+
+    def enter(self) -> bool:
+        """True if a move was played."""
         if self.part == 1 and self.is_square(self.typed[1]):
-            start, to = (int(text) - 1 for text in self.typed)
+            start, to = map(self.named, self.typed)
             self.clear()
             self.app.be_quiet()
-            self.game.play(start, to)
+            return self.game.play(start, to)
         elif self.part == 0 and self.is_square(self.typed[0]):
             self.go_to()
         else:
             self.app.play("keys", "refused")
-            self.say("Type the numbers of two squares, such as 11 and 15.")
+            self.say(self.TWO_SQUARES)
+        return False
 
     # ---- what happened ---------------------------------------------------
     def noise(self, name, *details):
         if self.SOUNDS:
             self.app.play("arcade", name, *details)
 
+    def lead(self) -> str:
+        """If a man must jump, the cursor goes there. Says so, or nothing."""
+        g = self.game
+        if not self.LEAD or g.state == OVER or not g.must_jump or g.so_far:
+            return ""
+        men = sorted({m[0][0] for m in g.legal})
+        if self.cursor not in men:
+            self.cursor = men[0]
+        who = "You" if g.human else COLORS[g.side].capitalize()
+        more = f", one of {len(men)} men that can" if len(men) > 1 else ""
+        return f" {who} must jump. On {self.at(self.cursor)}{more}."
+
     def on_illegal(self, start, to, many):
         self.app.play("arcade" if self.SOUNDS else "keys", "refused")
         self.after = 0.2
-        self.note(self.why_not(start, to, many), log=False)
+        why, back = self.why_not(start, to, many), self.back_text()
+        g = self.game
+        if g.must_jump and all(m[0][0] != start for m in g.legal):
+            lead = self.lead()           # another man has to move
+            if lead:
+                why = "" if why == "You must jump." else why
+                back = lead
+        self.note((why + back).strip(), log=False)
+
+    def no_man(self, square) -> str:
+        return f"No {COLORS[self.game.side]} man on {self.at(square)}."
 
     def why_not(self, start, to, many) -> str:
         """A short reason, without giving the answer away."""
@@ -300,7 +391,7 @@ class PlayBoard(Play):
         if g.so_far:
             return "Your man must jump on."
         if g.p.cells[start] * g.side <= 0:
-            return f"No {COLORS[g.side]} man on {self.at(start)}."
+            return self.no_man(start)
         if g.must_jump:
             return "You must take the most men." if g.rules.most and any(
                 m[0][0] == start for m in g.legal) else "You must jump."
@@ -328,9 +419,9 @@ class PlayBoard(Play):
             self.after += 0.3
         self.cursor = move[0][-1]
         text = f"{self.move_text(move, man, crowned)}."
-        if g.state != OVER and g.must_jump and side == g.computer:
-            text += " You must jump."
-        self.note(text, short=f"{g.record[-1][1]}.")
+        lead = self.lead() if side == g.computer or not g.human else ""
+        self.note(text + lead,
+                  short=f"{self.written(g.record[-1][1])}.{lead}")
 
     def on_game_over(self, winner, reason):
         good = winner == self.game.human or not self.game.human
@@ -359,27 +450,31 @@ class PlayBoard(Play):
             return f"Jump on from {self.at(g.so_far[-1])}."
         if self.part == 1 and self.typed[1]:
             return "Enter plays the move."
+        if self.part == 1:
+            return "Go to the new square and press Space, or type it."
         who = f"You have {COLORS[g.side]}" if g.human else \
             f"{COLORS[g.side].capitalize()} moves"
         if g.must_jump:
             return f"{who}. You must jump."
-        return f"{who}. Type two numbers, or choose with arrows and Space."
+        return f"{who}. {self.HOW}, or choose with arrows and Space."
 
     def prompt(self): return self.what_to_do()
 
     def score_line(self):
         g = self.game
-        last = g.record[-1][1] if g.record else "none"
+        last = self.written(g.record[-1][1]) if g.record else "none"
         return f"Black {len(g.p.men(BLACK))}   White {len(g.p.men(WHITE))}" \
                f"   Last: {last}"
 
     def board_view(self):
-        return (*super().board_view(), tuple(self.cells), self.cursor,
+        return (*super().board_view(), tuple(self.cells), self.focus,
                 self.seen, self.typed, self.part, self.game.moving)
 
     @classmethod
     def learn_items(cls):
-        return [("An empty square", "keys", "square", (0,), 0),
+        return [("A blank square, where no man ever stands", "keys",
+                 "blank", (), 0),
+                ("An empty dark square", "keys", "square", (0,), 0),
                 ("A black man", "keys", "square", (1,), 0),
                 ("A white man", "keys", "square", (-1,), 0),
                 ("A black king", "keys", "square", (2,), 0),
@@ -393,7 +488,7 @@ class PlayBoard(Play):
     def try_out(self):
         g = self.game
         path = g.legal[0][0]
-        self.typed, self.part = (str(path[0] + 1), str(path[1] + 1)), 1
+        self.typed, self.part = (self.name(path[0]), self.name(path[1])), 1
         self.enter()
 
 
@@ -401,7 +496,7 @@ class PlayOriginal(PlayBoard):
     TOPIC, RECORD = "The original game", "original"
     SOUNDS = False
     HINT = ("Type two numbers, like 11 and 15, and Enter   Arrows: board   "
-            "Space: choose   Delete: clear   W: turn   F1: help")
+            "Space: pick up, put down   Delete: clear   W: turn   F1: help")
     HELP = [
         "This plays like the Checker Challenger by Fidelity of 1978, with "
         "its two levels. You have black and begin.",
@@ -415,13 +510,22 @@ class PlayOriginal(PlayBoard):
         "of the other side to the empty square behind it, and take it. Who "
         "can jump must jump, and jump on with the same man. For a long jump "
         "type each square and Enter, or only the last one.",
+        "When you must jump, the arrows start from a man that can jump, and "
+        "you hear its square.",
         "A man on the last row becomes a king, and its move ends. Kings "
         "also go and jump backward. Who has no man or no move left loses.",
         "The digits show your move, and then the move of the computer. If "
         "the last two blink, the computer jumps more than once. A light "
         "says I WIN or I LOSE; it is the computer that speaks.",
-        "Arrow keys look at the board. Space takes a square for your move. "
-        "Enter alone goes through all men, as the key PV did.",
+        "Arrow keys go over the whole board, one square at a time. The "
+        "light squares between the dark ones are blank: no man ever stands "
+        "there. A dark square without a man is empty. Enter alone goes "
+        "through all men, as the key PV did.",
+        "You can also move without typing. Press Space on your man to pick "
+        "it up, go to another square with the arrows, and press Space to put "
+        "it down. That plays the move, without Enter. If the move is not "
+        "possible, you hear why and are back where the man stands. Space on "
+        "the same square puts the man back.",
         "The handheld made no sound, so here you only hear sounds that help "
         "blind players."]
     KEYS = [*PlayBoard.KEYS,
@@ -444,15 +548,15 @@ class PlayOriginal(PlayBoard):
     def enter(self):
         if self.typed[0]:
             self.walking = -1
-            super().enter()
-        else:
-            self.walk()
+            return super().enter()
+        self.walk()
+        return False
 
     def walk(self):
         men = [s for s, piece in enumerate(self.cells) if piece]
         self.walking = (self.walking + 1) % len(men)
         self.cursor = men[self.walking]
-        self.show_square(self.cursor)
+        self.show_focus()
 
     def digits(self) -> tuple[str, str]:
         """What stands under FROM and TO. How the handheld showed the men

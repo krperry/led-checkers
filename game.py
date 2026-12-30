@@ -238,6 +238,11 @@ class Shots(Checkers):
         self.best = shots.shot(self.p)
         self.tell("shot", self.asked, self.side)
 
+    def play(self, start: int, to: int) -> bool:
+        """A move that wins nothing counts as refused."""
+        tries = self.tries
+        return super().play(start, to) and self.tries <= tries
+
     def do(self, move: tuple) -> None:
         if move != self.best:
             self.so_far = ()

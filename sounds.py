@@ -40,6 +40,11 @@ def square(what: int = 0) -> np.ndarray:
     return tone if what > 0 else join(tone, silence(0.03), tone)
 
 
+def blank() -> np.ndarray:
+    """A light square, where nothing ever stands: a short, dull tick."""
+    return soft(147, 0.03, 0.4)
+
+
 def typed() -> np.ndarray:
     return pulse(1047, 0.025, 0.3)
 

@@ -48,6 +48,7 @@ Read in December 2026:
 - The men move by themselves in the picture. On the old board people moved
   them by hand.
 - Arrows, spoken squares and moves, and the questions
+- Checkers on a chess grid. There a1 is the left corner of black, who begins
 - Space to choose a square, and a reason when a move is refused
 
 Checkers: black begins. Who can jump must jump, with any man and any way, but

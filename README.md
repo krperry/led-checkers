@@ -48,6 +48,9 @@ side to the empty square behind it, and take it. Who can jump must jump, and
 jump on with the same man. For a long jump type each square and Enter, or only
 the last one.
 
+When you must jump, the arrows start from a man that can jump, and you hear
+its square.
+
 A man on the last row becomes a king, and its move ends. Kings also go and
 jump backward. Who has no man or no move left loses.
 
@@ -55,18 +58,24 @@ The digits show your move, and then the move of the computer. If the last two
 blink, the computer jumps more than once. A light says I WIN or I LOSE; it is
 the computer that speaks.
 
-Arrow keys look at the board. Space takes a square for your move. Enter alone
-goes through all men, as the key PV did.
+Arrow keys go over the whole board, one square at a time. The light squares
+between the dark ones are blank: no man ever stands there. A dark square
+without a man is empty. Enter alone goes through all men, as the key PV did.
+
+You can also move without typing. Press Space on your man to pick it up, go to
+another square with the arrows, and press Space to put it down. That plays the
+move, without Enter. If the move is not possible, you hear why and are back
+where the man stands. Space on the same square puts the man back.
 
 The handheld made no sound, so here you only hear sounds that help blind
 players.
 
 | Key | What it does |
 |---|---|
-| Arrow keys | Look at the squares |
+| Arrow keys | Go one square, also over the blank ones |
 | 0 to 9 | Type the numbers of the squares |
 | T or Minus | To: after a number with one digit |
-| Space | Take this square for the move, instead of typing |
+| Space | Pick up a man, and on another square put it down |
 | Enter | Play the move that is typed |
 | Delete | Clear what is typed |
 | W | Who moves, and what is typed |
@@ -109,6 +118,8 @@ Options:
 
 - **Checkers:** against the computer, with six levels
 - **Checkers for two:** two people at one keyboard, and the board turns around
+- **Checkers on a chess grid:** the same as Checkers, but the squares have a
+  letter and a number, such as c3
 - **International draughts:** 100 squares, flying kings, and you must take the
   most
 - **Draughts for two:** the same for two people
@@ -135,6 +146,19 @@ Options:
 Checkers has the rules of the original, and the computer has six levels. In a
 game for two the board turns around for each player.
 
+Checkers on a chess grid has the rules of checkers, but every square has a
+letter and a number, as in chess. The letters a to h go from left to right and
+the numbers 1 to 8 away from you, if you have black. The corner a1 is a dark
+square. Black begins on the rows 1 to 3 and white on 6 to 8. If you have
+white, the board is turned around, and h8 is your left corner.
+
+Type the square of your man and the square where it goes, such as C 3 D 4, and
+press Enter. Or pick the man up with Space, go on with the arrows and put it
+down with Space. The arrows also tell the names of the blank squares. C is a
+letter of the board here, so M counts the men. The option Names of the squares
+does not change this game. A saved game has the usual numbers 1 to 32, so that
+other programs can read it.
+
 International draughts has 100 squares, 50 of them with numbers, and 20 men
 for each side. White begins. Men also jump backward, and kings go any
 distance. You must take as many men as you can. A man that only jumps over the
@@ -160,10 +184,10 @@ press Enter.
 
 | Key | What it does |
 |---|---|
-| Arrow keys | Look at the squares |
+| Arrow keys | Go one square, also over the blank ones |
 | 0 to 9 | Type the numbers of the squares |
 | T or Minus | To: after a number with one digit |
-| Space | Take this square for the move, instead of typing |
+| Space | Pick up a man, and on another square put it down |
 | Enter | Play the move that is typed |
 | Delete | Clear what is typed |
 | W | Who moves, and what is typed |
@@ -177,6 +201,8 @@ press Enter.
 | Q, twice | Resign |
 | X | Save the game as a PDN file |
 | H | In the practice: show the answer |
+| A to H and 1 to 8 | On the chess grid: type a move, such as C 3 D 4 |
+| M | On the chess grid: count the men, instead of C |
 
 ## Practice
 
