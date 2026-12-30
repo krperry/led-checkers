@@ -213,6 +213,82 @@ Practice is in Options, when Game type is extended.
 - **Long jumps in draughts:** the same with a flying king
 - **Find the number:** learn where the numbers are
 
+## Game controller
+
+A game controller works as soon as you connect it. You never need one. The
+names are those of an Xbox controller. On a PlayStation controller, A is
+Cross, B is Circle, X is Square and Y is Triangle.
+
+### The original game
+
+| Control | What it does |
+| --- | --- |
+| Directional pad or left stick | Go one square, also over the blank ones. |
+| A | Pick up a man, and on another square put it down. |
+| B | Clear what is typed. |
+| X | Your men. |
+| Y | The other side's men. |
+| Left bumper | Who moves, and what is typed. |
+| Right bumper | The last move. |
+| Left trigger | Count the men. |
+| Right trigger | Play the move that is typed. |
+| Right stick, left and right | Choose a character. Press the stick to type it. Type the numbers of the squares. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: To: after a number with one digit. |
+
+### The new games
+
+| Control | What it does |
+| --- | --- |
+| Directional pad or left stick | Go one square, also over the blank ones. |
+| A | Pick up a man, and on another square put it down. |
+| B | Take back. |
+| X | Your men. |
+| Y | The other side's men. |
+| Left bumper | Who moves, and what is typed. |
+| Right bumper | The last move. |
+| Left trigger | Count the men. |
+| Right trigger | Where this man can go, or which men can move. |
+| Right stick, left and right | Choose a character. Press the stick to type it. Type the numbers of the squares. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: To: after a number with one digit; Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
+
+### The chess grid
+
+| Control | What it does |
+| --- | --- |
+| Directional pad or left stick | Go one square, also over the blank ones. |
+| A | Pick up a man, and on another square put it down. |
+| B | Take back. |
+| X | Your men. |
+| Y | The other side's men. |
+| Left bumper | Who moves, and what is typed. |
+| Right bumper | The last move. |
+| Left trigger | Count the men, instead of C. |
+| Right trigger | Where this man can go, or which men can move. |
+| Right stick, left and right | Choose a character. Press the stick to type it. Type a move, such as C 3 D 4. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
+
+### In every game
+
+| Control | What it does |
+| --- | --- |
+| Start | Stop the game and open the game menu, or go on. |
+| Back | What to do now. Press it again for the full help page. |
+| Press the left stick | The last message again. |
+
+### In the menus
+
+| Control | What it does |
+| --- | --- |
+| Directional pad or left stick | Up and down choose a line. Hold it to go on. Left goes back. |
+| A | Choose the line. |
+| B | Go back. |
+| X | The last message again. |
+| Left and right bumper | The first and the last line. |
+| Back | Help. |
+
+The controller vibrates with what happens in the game, if it can. Controller
+vibration, in Settings, turns that on or off for all LED games.
+
 ## Settings
 
 The game remembers your choices and high scores in `%APPDATA%\LED Checkers`.
@@ -278,6 +354,8 @@ on Linux and macOS, but that has not been tried.
 - `shots.py`: boards with one winning move
 - `handheld.py`: keys, words and sounds of the original
 - `tables.py`: keys, words and sounds of the new games
+- `gamepad.py` and `gamepad_keys.py`: game controllers, the same in all LED
+  games
 - `main.py`: the menus, options and high scores
 - `tablesounds.py`: sounds that several games share
 - `players.py`: one running game, and the app around it
