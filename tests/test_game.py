@@ -4,7 +4,7 @@ import random
 
 import pygame
 import pytest
-from helpers import make_app, run_for
+from helpers import heard, make_app, run_for
 
 from game import Checkers, Jumps, Numbers, Shots
 from main import App
@@ -543,3 +543,46 @@ def test_the_practice_does_not_lead_to_the_answer(app):
     app.start_play("Find the shot", 3)
     run_for(app, 1)
     assert app.now.lead() == "" and "must jump. On" not in app.spoken[-1]
+
+
+def hold(monkeypatch, control: bool) -> None:
+    monkeypatch.setattr(pygame.key, "get_mods",
+                        lambda: pygame.KMOD_LCTRL if control else 0)
+
+
+def test_far_jumps(app, monkeypatch):
+    app.start_play("The original game", 3)
+
+    def go(key, control=False):
+        hold(monkeypatch, control)
+        app.key(key)
+        return app.now.turned(*app.now.focus)    # in the picture
+    app.now.cursor = 10
+    row, column = app.now.turned(*app.now.focus)
+    assert go(pygame.K_UP, True) == (7, column)
+    assert go(pygame.K_DOWN, True) == (0, column)
+    assert go(pygame.K_LEFT, True) == (0, 0)
+    assert app.spoken[-1].startswith("4,")
+    assert go(pygame.K_RIGHT, True) == (0, 7)
+    assert app.spoken[-1] == "Blank."
+    assert go(pygame.K_HOME) == (7, 0)
+    assert go(pygame.K_END) == (0, 0)
+    assert go(pygame.K_HOME, True) == (7, 7)
+    assert app.spoken[-1].startswith("29,")
+    assert go(pygame.K_END, True) == (0, 7)
+    before = len(heard(app, "edge"))
+    assert go(pygame.K_END, True) == (0, 7)      # it is there already
+    assert len(heard(app, "edge")) == before + 1
+    assert app.spoken[-1] == "Blank."
+    assert go(pygame.K_LEFT) == (0, 6)           # one step without Control
+
+
+def test_far_jumps_in_find_the_number(app, monkeypatch):
+    app.set_option("Game type", "extended")
+    app.start_play("Find the number", 3)
+    hold(monkeypatch, False)
+    app.key(pygame.K_HOME)
+    assert app.now.turned(*app.now.focus) == (7, 0)
+    hold(monkeypatch, True)
+    app.key(pygame.K_DOWN)
+    assert app.spoken[-1] == "Row 1, column 1 from the left."

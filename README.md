@@ -62,6 +62,11 @@ Arrow keys go over the whole board, one square at a time. The light squares
 between the dark ones are blank: no man ever stands there. A dark square
 without a man is empty. Enter alone goes through all men, as the key PV did.
 
+Control with an arrow key goes to the end of the row or column. Home and End go
+to the top left and bottom left corners, and Control with Home and End to the
+top right and bottom right corners. The top is where Up Arrow leads, for
+white and for black.
+
 You can also move without typing. Press Space on your man to pick it up, go to
 another square with the arrows, and press Space to put it down. That plays the
 move, without Enter. If the move is not possible, you hear why and are back
@@ -73,6 +78,9 @@ players.
 | Key | What it does |
 |---|---|
 | Arrow keys | Go one square, also over the blank ones |
+| Control with an arrow key | Go to the end of the row or column |
+| Home and End | The top left corner, and the bottom left corner |
+| Control with Home and End | The top right corner, and the bottom right corner |
 | 0 to 9 | Type the numbers of the squares |
 | T or Minus | To: after a number with one digit |
 | Space | Pick up a man, and on another square put it down |
@@ -185,6 +193,9 @@ press Enter.
 | Key | What it does |
 |---|---|
 | Arrow keys | Go one square, also over the blank ones |
+| Control with an arrow key | Go to the end of the row or column |
+| Home and End | The top left corner, and the bottom left corner |
+| Control with Home and End | The top right corner, and the bottom right corner |
 | 0 to 9 | Type the numbers of the squares |
 | T or Minus | To: after a number with one digit |
 | Space | Pick up a man, and on another square put it down |
@@ -234,7 +245,7 @@ Circle, X is Square and Y is Triangle.
 | Left trigger | Count the men. |
 | Right trigger | Play the move that is typed. |
 | Right stick, left and right | Choose a character. Press the stick to type it. Type the numbers of the squares. |
-| Right stick, up and down | Choose one of these, and press the stick to do it: To: after a number with one digit. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: The top left corner; The bottom left corner; To: after a number with one digit. |
 
 ### The new games
 
@@ -250,7 +261,7 @@ Circle, X is Square and Y is Triangle.
 | Left trigger | Count the men. |
 | Right trigger | Where this man can go, or which men can move. |
 | Right stick, left and right | Choose a character. Press the stick to type it. Type the numbers of the squares. |
-| Right stick, up and down | Choose one of these, and press the stick to do it: To: after a number with one digit; Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: The top left corner; The bottom left corner; To: after a number with one digit; Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
 
 ### The chess grid
 
@@ -266,7 +277,7 @@ Circle, X is Square and Y is Triangle.
 | Left trigger | Count the men, instead of C. |
 | Right trigger | Where this man can go, or which men can move. |
 | Right stick, left and right | Choose a character. Press the stick to type it. Type a move, such as C 3 D 4. |
-| Right stick, up and down | Choose one of these, and press the stick to do it: Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
+| Right stick, up and down | Choose one of these, and press the stick to do it: The top left corner; The bottom left corner; Play the move that is typed; Clear what is typed; All moves of the game; Back through the game; Forward through the game; Resign; Save the game as a PDN file; In the practice: show the answer. |
 
 ### In every game
 

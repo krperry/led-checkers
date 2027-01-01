@@ -1,6 +1,6 @@
 [project]
 name = "led-checkers"
-version = "1.2.0"
+version = "1.3.0"
 description = "Checkers like the Checker Challenger of 1978, and international draughts, for blind and sighted players"
 license = "MIT"
 requires-python = ">=3.10"
